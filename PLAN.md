@@ -23,23 +23,18 @@ You might also want to consider how various pre-processing and/or training optio
 ### Left to do
 **Part 3: pre-processing and training options (reviewer comment)**
 
-New script scripts/compare_options.py. It retrains both models under different settings, changing one option at a time from the baseline, and checks:
+New script scripts/compare_options.py. It retrains both models with one option changed from the baseline, and checks:
 (a) normal accuracy and the other metrics on the test set
 (b) how easily each version is fooled by the strongest Part 2 attacks
 
-Settings to compare:
+There are three focused comparisons, one per area, each with a hypothesis:
 
-| Group | Setting | Change from baseline |
+| Setting | Change | Hypothesis |
 |---|---|---|
-| — | baseline | TfidfVectorizer() defaults, LR C=1, NB alpha=1 |
-| Pre-processing | no lowercasing | lowercase=False |
-| Pre-processing | stopwords removed | stop_words="english" |
-| Pre-processing | stemming | Porter stemmer (nltk) applied to each word |
-| Features | unigrams + bigrams | ngram_range=(1, 2) |
-| Features | raw word counts | CountVectorizer instead of TF-IDF |
-| Features | rare words dropped | min_df=5 |
-| Training | strong regularization | LR C=0.1, NB alpha=10 |
-| Training | weak regularization | LR C=10, NB alpha=0.1 |
+| baseline | TfidfVectorizer() defaults, LR C=1, NB alpha=1 | Reference point (Parts 1-2) |
+| Stopwords removed (pre-processing) | stop_words="english" | Deceptive reviews give themselves away through function words like "I", "my", "me" (Ott et al.), so accuracy should drop. The neutral-sentence attack may get stronger, since content words like "hotel" and "floor" carry more weight. |
+| Unigrams + bigrams (features) | ngram_range=(1, 2) | Phrases are more specific cues, but one synonym swap breaks a unigram and two bigrams. Are richer features more fragile to the synonym attack? |
+| Strong regularization (training) | LR C=0.1, NB alpha=10 | Weight spread over many words instead of a few strong ones. Is the model more robust to small edits, at some cost in accuracy? |
 
 How:
 - Rebuild the same train/test split as models.py (same cleaning, random_state=42). Assert that the test set matches data/test_data.csv.
