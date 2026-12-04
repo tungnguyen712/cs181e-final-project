@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -86,3 +87,31 @@ print(results.round(3).to_string(index=False))
 
 results.to_csv(RESULTS / "options_results.csv", index=False)
 print("\nResults saved as options_results.csv")
+
+# Graph: accuracy and evasion rates for each setting and model
+panels = [("accuracy", "Accuracy (original reviews)"),
+          ("synonym_evasion", "Evasion: synonym attack (50%)"),
+          ("neutral_evasion", "Evasion: neutral attack (3 sentences)")]
+x = np.arange(len(SETTINGS))
+width = 0.35
+labels = [setting.replace(" ", "\n", 1) for setting in SETTINGS]
+
+fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+for ax, (column, title) in zip(axes, panels):
+    for i, name in enumerate(["Naive Bayes", "Logistic Regression"]):
+        values = results[results["model"] == name][column]
+        ax.bar(x + (i - 0.5) * width, values, width, label=name)
+    ax.set_xticks(x, labels)
+    ax.set_title(title)
+axes[0].set_ylim(0.5, 1.0)
+axes[0].set_ylabel("Score")
+axes[0].legend()
+for ax in axes[1:]:
+    ax.set_ylim(0, 0.25)  # same scale so the two attacks can be compared
+    ax.set_ylabel("Evasion rate")
+
+plt.tight_layout()
+plt.savefig(RESULTS / "options_comparison.png", dpi=300)
+plt.close()
+
+print("Graph saved as options_comparison.png")
