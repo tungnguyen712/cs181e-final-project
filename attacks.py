@@ -2,6 +2,7 @@ import re
 from functools import lru_cache
 
 import joblib
+import matplotlib.pyplot as plt
 import nltk
 import numpy as np
 import pandas as pd
@@ -136,3 +137,51 @@ if __name__ == "__main__":
 
     results.to_csv("attack_results.csv", index=False)
     print("\nResults saved as attack_results.csv")
+
+    # Graph 1: evasion rate vs. attack strength
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+    titles = {"synonym": "Synonym Replacement", "neutral": "Neutral Sentences"}
+    xlabels = {"synonym": "Fraction of words replaced",
+               "neutral": "Number of sentences added"}
+
+    for ax, attack_name in zip(axes, ATTACKS):
+        for name in models:
+            rows = results[(results["model"] == name)
+                           & (results["attack"].isin(["none", attack_name]))]
+            ax.plot(rows["strength"], rows["evasion_rate"], marker="o", label=name)
+        ax.set_title(titles[attack_name])
+        ax.set_xticks([0] + ATTACKS[attack_name][1])
+        ax.set_xlabel(xlabels[attack_name])
+        ax.legend()
+    axes[0].set_ylabel("Evasion rate (fake reviews now predicted genuine)")
+
+    plt.tight_layout()
+    plt.savefig("attack_evasion.png", dpi=300)
+    plt.close()
+
+    # Graph 2: metrics before vs. after the strongest attacks
+    metrics = ["accuracy", "precision", "recall", "fpr", "fnr"]
+    settings = [("none", 0, "Original"),
+                ("synonym", 0.5, "Synonym (50% of words)"),
+                ("neutral", 3, "Neutral (3 sentences)")]
+    x = np.arange(len(metrics))
+    width = 0.25
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
+    for ax, name in zip(axes, models):
+        for i, (attack_name, strength, label) in enumerate(settings):
+            row = results[(results["model"] == name)
+                          & (results["attack"] == attack_name)
+                          & (results["strength"] == strength)]
+            ax.bar(x + (i - 1) * width, row[metrics].values[0], width, label=label)
+        ax.set_xticks(x, ["Accuracy", "Precision", "Recall", "FPR", "FNR"])
+        ax.set_title(name)
+        ax.set_ylim(0, 1.05)
+        ax.legend()
+    axes[0].set_ylabel("Score")
+
+    plt.tight_layout()
+    plt.savefig("attack_before_after.png", dpi=300)
+    plt.close()
+
+    print("Graphs saved as attack_evasion.png and attack_before_after.png")
