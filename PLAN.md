@@ -13,13 +13,13 @@ You might also want to consider how various pre-processing and/or training optio
 - Saved pipelines (naive_bayes.joblib, logistic_regression.joblib) and held-out set (test_data.csv)
 
 ### Left to do
-1. Adversarial attacks (new script, e.g. attacks.py, that loads the saved .joblib pipelines and test_data.csv)
-   - [ ] Synonym replacement attack (e.g. WordNet via nltk; add to requirements.txt)
-   - [ ] Neutral-sentence insertion attack
-   - [ ] Apply attacks to deceptive (label=1) test reviews; measure evasion rate (fake -> predicted genuine) per model
+1. Adversarial attacks (attacks.py, that loads the saved .joblib pipelines and test_data.csv)
+   - [x] Synonym replacement attack (WordNet via nltk, sweep 10%/25%/50% of words)
+   - [x] Neutral-sentence insertion attack (sweep 1/2/3 sentences)
+   - [x] Apply attacks to deceptive (label=1) test reviews; measure evasion rate (fake -> predicted genuine) per model
 2. Before/after comparison
-   - [ ] Metrics (accuracy, precision, recall, FPR, FNR) on clean vs. attacked test set for both models
-   - [ ] Graphs: before/after metrics, attack success rate by model and attack type
+   - [x] Metrics (accuracy, precision, recall, FPR, FNR) on clean vs. attacked test set for both models
+   - [x] Graphs: attack_evasion.png, attack_before_after.png (results in attack_results.csv)
 3. Pre-processing / training options (reviewer comment)
    - [ ] Pre-processing: lowercasing, stopword removal, stemming/lemmatization
    - [ ] Features: unigrams vs. unigrams+bigrams, TF-IDF vs. raw counts, min_df / max_features
