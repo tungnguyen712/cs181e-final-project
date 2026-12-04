@@ -20,28 +20,16 @@ You might also want to consider how various pre-processing and/or training optio
 - Before/after metrics for both models: results/attack_results.csv
 - Graphs: results/attack_evasion.png, results/attack_before_after.png
 
+**Part 3: pre-processing and training options, the reviewer comment (scripts/compare_options.py)**
+- Retrains both models with one option changed from the baseline, on the same split as Part 1
+- Measures accuracy and evasion under the strongest Part 2 attacks (the same attacked reviews as Part 2)
+- Results: results/options_results.csv; graph: results/options_comparison.png
+
+| Setting | Change | Hypothesis | Result |
+|---|---|---|---|
+| Stopwords removed | stop_words="english" | Accuracy drops (Ott et al.: "I", "my" are deception cues) | Mixed: NB 0.850 -> 0.837, LR 0.857 -> 0.875. Synonym attack got stronger for both models (more of the remaining features get swapped) |
+| Unigrams + bigrams | ngram_range=(1, 2) | More fragile to synonym swaps | Rejected: synonym evasion went down (NB 0.068 -> 0.010, LR 0.115 -> 0.097), and LR accuracy was best (0.885) |
+| Strong regularization | LR C=0.1, NB alpha=10 | More robust, less accurate | Not supported: LR evasion about the same, accuracy down. NB evasion is lower only because it flags most reviews as fake (FPR 0.40) |
+
 ### Left to do
-**Part 3: pre-processing and training options (reviewer comment)**
-
-New script scripts/compare_options.py. It retrains both models with one option changed from the baseline, and checks:
-(a) normal accuracy and the other metrics on the test set
-(b) how easily each version is fooled by the strongest Part 2 attacks
-
-There are three focused comparisons, one per area, each with a hypothesis:
-
-| Setting | Change | Hypothesis |
-|---|---|---|
-| baseline | TfidfVectorizer() defaults, LR C=1, NB alpha=1 | Reference point (Parts 1-2) |
-| Stopwords removed (pre-processing) | stop_words="english" | Deceptive reviews give themselves away through function words like "I", "my", "me" (Ott et al.), so accuracy should drop. The neutral-sentence attack may get stronger, since content words like "hotel" and "floor" carry more weight. |
-| Unigrams + bigrams (features) | ngram_range=(1, 2) | Phrases are more specific cues, but one synonym swap breaks a unigram and two bigrams. Are richer features more fragile to the synonym attack? |
-| Strong regularization (training) | LR C=0.1, NB alpha=10 | Weight spread over many words instead of a few strong ones. Is the model more robust to small edits, at some cost in accuracy? |
-
-How:
-- Rebuild the same train/test split as models.py (same cleaning, random_state=42). Assert that the test set matches data/test_data.csv.
-- Reuse get_metrics, attack_fake_reviews, synonym_attack and neutral_attack from scripts/attacks.py.
-- Build the attacked test sets once (synonym 50%, neutral 3 sentences, seed 42) and use the same ones for every setting, so the comparison is fair.
-
-Steps:
-- [ ] Add compare_options.py: settings, training loop, metrics + evasion rate per setting and model -> results/options_results.csv
-- [ ] Graph: results/options_comparison.png (accuracy, synonym evasion, neutral evasion per setting, both models)
-- [ ] Add Part 3 to README.md (how to run, outputs, expected results)
+- Nothing planned. Parts 1-3 are complete.
