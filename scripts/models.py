@@ -1,7 +1,15 @@
+from pathlib import Path
+
 import pandas as pd
 
+# Project folders (paths work no matter where the script is run from)
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+SAVED_MODELS = ROOT / "saved_models"
+RESULTS = ROOT / "results"
+
 # Load the dataset
-df = pd.read_csv("deceptive-opinion.csv")
+df = pd.read_csv(DATA / "deceptive-opinion.csv")
 
 # Inspect the first five rows
 print(df.head())
@@ -230,7 +238,7 @@ plt.legend()
 
 # Save the graph
 plt.tight_layout()
-plt.savefig("baseline_comparison.png", dpi=300)
+plt.savefig(RESULTS / "baseline_comparison.png", dpi=300)
 plt.close()
 
 print("\nGraph saved as baseline_comparison.png")
@@ -252,8 +260,8 @@ lr_pipeline = Pipeline([
 ])
 
 # Save both trained pipelines
-joblib.dump(nb_pipeline, "naive_bayes.joblib")
-joblib.dump(lr_pipeline, "logistic_regression.joblib")
+joblib.dump(nb_pipeline, SAVED_MODELS / "naive_bayes.joblib")
+joblib.dump(lr_pipeline, SAVED_MODELS / "logistic_regression.joblib")
 
 # Save the original testing data
 test_data = pd.DataFrame({
@@ -261,11 +269,11 @@ test_data = pd.DataFrame({
     "label": y_test
 })
 
-test_data.to_csv("test_data.csv", index=False)
+test_data.to_csv(DATA / "test_data.csv", index=False)
 
 # Verify that the saved models work
-loaded_nb = joblib.load("naive_bayes.joblib")
-loaded_lr = joblib.load("logistic_regression.joblib")
+loaded_nb = joblib.load(SAVED_MODELS / "naive_bayes.joblib")
+loaded_lr = joblib.load(SAVED_MODELS / "logistic_regression.joblib")
 
 assert np.array_equal(
     loaded_nb.predict(X_test), nb_predictions

@@ -1,5 +1,6 @@
 import re
 from functools import lru_cache
+from pathlib import Path
 
 import joblib
 import matplotlib.pyplot as plt
@@ -11,6 +12,12 @@ from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 from sklearn.metrics import (
     accuracy_score, confusion_matrix, precision_score, recall_score
 )
+
+# Project folders (paths work no matter where the script is run from)
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+SAVED_MODELS = ROOT / "saved_models"
+RESULTS = ROOT / "results"
 
 # Download WordNet (only downloads the first time)
 nltk.download("wordnet", quiet=True)
@@ -101,10 +108,10 @@ if __name__ == "__main__":
 
     # Load the saved models and testing data from models.py
     models = {
-        "Naive Bayes": joblib.load("naive_bayes.joblib"),
-        "Logistic Regression": joblib.load("logistic_regression.joblib"),
+        "Naive Bayes": joblib.load(SAVED_MODELS / "naive_bayes.joblib"),
+        "Logistic Regression": joblib.load(SAVED_MODELS / "logistic_regression.joblib"),
     }
-    test_data = pd.read_csv("test_data.csv")
+    test_data = pd.read_csv(DATA / "test_data.csv")
     y_test = test_data["label"]
 
     # Predictions on the original reviews
@@ -135,7 +142,7 @@ if __name__ == "__main__":
     results = pd.DataFrame(results)
     print(results.round(3).to_string(index=False))
 
-    results.to_csv("attack_results.csv", index=False)
+    results.to_csv(RESULTS / "attack_results.csv", index=False)
     print("\nResults saved as attack_results.csv")
 
     # Graph 1: evasion rate vs. attack strength
@@ -156,7 +163,7 @@ if __name__ == "__main__":
     axes[0].set_ylabel("Evasion rate (fake reviews now predicted genuine)")
 
     plt.tight_layout()
-    plt.savefig("attack_evasion.png", dpi=300)
+    plt.savefig(RESULTS / "attack_evasion.png", dpi=300)
     plt.close()
 
     # Graph 2: metrics before vs. after the strongest attacks
@@ -181,7 +188,7 @@ if __name__ == "__main__":
     axes[0].set_ylabel("Score")
 
     plt.tight_layout()
-    plt.savefig("attack_before_after.png", dpi=300)
+    plt.savefig(RESULTS / "attack_before_after.png", dpi=300)
     plt.close()
 
     print("Graphs saved as attack_evasion.png and attack_before_after.png")
