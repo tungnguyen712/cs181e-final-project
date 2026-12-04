@@ -2,7 +2,16 @@
 
 We train two classifiers (Naive Bayes and Logistic Regression) to detect fake hotel reviews (Part 1). Then we test how easily small edits to fake reviews can fool them (Part 2).
 
-Dataset: `deceptive-opinion.csv`, the Deceptive Opinion Spam corpus (Ott et al.). It has 1,600 Chicago hotel reviews, half truthful and half deceptive.
+Dataset: `data/deceptive-opinion.csv`, the Deceptive Opinion Spam corpus (Ott et al.). It has 1,600 Chicago hotel reviews, half truthful and half deceptive.
+
+## Project layout
+
+```
+scripts/        code: models.py (Part 1), attacks.py (Part 2)
+data/           original dataset + held-out test set
+saved_models/   trained models from Part 1, loaded by Part 2
+results/        graphs and result tables from both parts
+```
 
 ## Setup
 
@@ -22,12 +31,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Run every command below from the project folder with the virtual environment activated.
+Run every command below from the project folder with the virtual environment activated. The scripts find the `data/`, `saved_models/` and `results/` folders by themselves, so they also work when run from another folder.
 
 ## Part 1: Baseline models
 
 ```bash
-python models.py
+python scripts/models.py
 ```
 
 This script:
@@ -41,9 +50,9 @@ This script:
 
 | File | Contents |
 |---|---|
-| `baseline_comparison.png` | Bar chart of the 5 metrics for both models |
-| `naive_bayes.joblib`, `logistic_regression.joblib` | Trained TF-IDF + model pipelines |
-| `test_data.csv` | The held-out test set (399 reviews), used by Part 2 |
+| `results/baseline_comparison.png` | Bar chart of the 5 metrics for both models |
+| `saved_models/naive_bayes.joblib`, `saved_models/logistic_regression.joblib` | Trained TF-IDF + model pipelines |
+| `data/test_data.csv` | The held-out test set (399 reviews), used by Part 2 |
 
 **Expected results** (label 1 = fake, so "positive" means "flagged as fake"):
 
@@ -54,10 +63,10 @@ This script:
 
 ## Part 2: Adversarial attacks
 
-Part 2 uses the models and test set saved by Part 1, so run `models.py` first. The finished outputs are already included in the repo.
+Part 2 uses the models and test set saved by Part 1, so run `scripts/models.py` first. The finished outputs are already included in the repo.
 
 ```bash
-python attacks.py
+python scripts/attacks.py
 ```
 
 It takes about 15 seconds. The first run downloads the WordNet synonym dictionary through `nltk`, which needs an internet connection.
@@ -73,9 +82,9 @@ Both models are scored on the full test set after each attack. The script also r
 
 | File | Contents |
 |---|---|
-| `attack_results.csv` | All metrics and the evasion rate for every model × attack × strength |
-| `attack_evasion.png` | Evasion rate vs. attack strength for both models |
-| `attack_before_after.png` | Metrics on the original reviews vs. the strongest version of each attack |
+| `results/attack_results.csv` | All metrics and the evasion rate for every model × attack × strength |
+| `results/attack_evasion.png` | Evasion rate vs. attack strength for both models |
+| `results/attack_before_after.png` | Metrics on the original reviews vs. the strongest version of each attack |
 
 **Expected results (strongest settings):**
 
@@ -93,5 +102,5 @@ FPR does not change under any attack, because the genuine reviews are not edited
 ## Reproducibility
 
 - Both scripts use fixed random seeds: `random_state=42` for the split and `np.random.default_rng(42)` for the attacks. Re-running gives identical numbers.
-- Running `models.py` overwrites the saved models, `test_data.csv` and `baseline_comparison.png`, with the same results.
-- Running `attacks.py` overwrites `attack_results.csv` and the two `attack_*.png` graphs.
+- Running `scripts/models.py` overwrites `saved_models/`, `data/test_data.csv` and `results/baseline_comparison.png`, with the same results.
+- Running `scripts/attacks.py` overwrites `results/attack_results.csv` and the two `results/attack_*.png` graphs.
