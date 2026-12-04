@@ -1,0 +1,3 @@
+- No putting yourself, AI agent, as co-author in commits
+- No git push
+- Read PLAN.md before every turn
