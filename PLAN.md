@@ -5,23 +5,48 @@ You might also want to consider how various pre-processing and/or training optio
 
 ## Status
 
-### Done (scripts/models.py)
+### Done
+**Part 1: baseline models (scripts/models.py)**
 - Load and clean data (drop duplicate and conflicting-label reviews), 75/25 stratified split (random_state=42)
 - TF-IDF (default settings) + Naive Bayes and Logistic Regression trained
 - Evaluated with accuracy, precision, recall, FPR, FNR and confusion matrix
-- Baseline graph: results/baseline_comparison.png
-- Saved pipelines (saved_models/naive_bayes.joblib, saved_models/logistic_regression.joblib) and held-out set (data/test_data.csv)
+- Graph: results/baseline_comparison.png
+- Saved pipelines (saved_models/) and held-out test set (data/test_data.csv)
+
+**Part 2: adversarial attacks (scripts/attacks.py)**
+- Synonym replacement attack (WordNet via nltk, 10%/25%/50% of words)
+- Neutral-sentence attack (1/2/3 sentences appended)
+- Only fake test reviews are attacked; evasion rate = caught fakes now predicted genuine
+- Before/after metrics for both models: results/attack_results.csv
+- Graphs: results/attack_evasion.png, results/attack_before_after.png
 
 ### Left to do
-1. Adversarial attacks (scripts/attacks.py, which loads the saved pipelines and data/test_data.csv)
-   - [x] Synonym replacement attack (WordNet via nltk, sweep 10%/25%/50% of words)
-   - [x] Neutral-sentence insertion attack (sweep 1/2/3 sentences)
-   - [x] Apply attacks to deceptive (label=1) test reviews; measure evasion rate (fake -> predicted genuine) per model
-2. Before/after comparison
-   - [x] Metrics (accuracy, precision, recall, FPR, FNR) on clean vs. attacked test set for both models
-   - [x] Graphs: results/attack_evasion.png, results/attack_before_after.png (numbers in results/attack_results.csv)
-3. Pre-processing / training options (reviewer comment)
-   - [ ] Pre-processing: lowercasing, stopword removal, stemming/lemmatization
-   - [ ] Features: unigrams vs. unigrams+bigrams, TF-IDF vs. raw counts, min_df / max_features
-   - [ ] Training: LR regularization (C), NB smoothing (alpha)
-   - [ ] Compare baseline metrics, and robustness to the attacks, across these settings; graph results
+**Part 3: pre-processing and training options (reviewer comment)**
+
+New script scripts/compare_options.py. It retrains both models under different settings, changing one option at a time from the baseline, and checks:
+(a) normal accuracy and the other metrics on the test set
+(b) how easily each version is fooled by the strongest Part 2 attacks
+
+Settings to compare:
+
+| Group | Setting | Change from baseline |
+|---|---|---|
+| — | baseline | TfidfVectorizer() defaults, LR C=1, NB alpha=1 |
+| Pre-processing | no lowercasing | lowercase=False |
+| Pre-processing | stopwords removed | stop_words="english" |
+| Pre-processing | stemming | Porter stemmer (nltk) applied to each word |
+| Features | unigrams + bigrams | ngram_range=(1, 2) |
+| Features | raw word counts | CountVectorizer instead of TF-IDF |
+| Features | rare words dropped | min_df=5 |
+| Training | strong regularization | LR C=0.1, NB alpha=10 |
+| Training | weak regularization | LR C=10, NB alpha=0.1 |
+
+How:
+- Rebuild the same train/test split as models.py (same cleaning, random_state=42). Assert that the test set matches data/test_data.csv.
+- Reuse get_metrics, attack_fake_reviews, synonym_attack and neutral_attack from scripts/attacks.py.
+- Build the attacked test sets once (synonym 50%, neutral 3 sentences, seed 42) and use the same ones for every setting, so the comparison is fair.
+
+Steps:
+- [ ] Add compare_options.py: settings, training loop, metrics + evasion rate per setting and model -> results/options_results.csv
+- [ ] Graph: results/options_comparison.png (accuracy, synonym evasion, neutral evasion per setting, both models)
+- [ ] Add Part 3 to README.md (how to run, outputs, expected results)
