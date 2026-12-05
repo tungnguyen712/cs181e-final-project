@@ -85,6 +85,7 @@ Both models are scored on the full test set after each attack. The script also r
 | `results/attack_results.csv` | All metrics and the evasion rate for every model × attack × strength |
 | `results/attack_evasion.png` | Evasion rate vs. attack strength for both models |
 | `results/attack_before_after.png` | Metrics on the original reviews vs. the strongest version of each attack |
+| `results/attack_accuracy_recall.png` | Accuracy and recall before and after the strongest version of each attack |
 
 **Expected results (strongest settings):**
 
@@ -146,5 +147,5 @@ python scripts/compare_options.py
 
 - Both scripts use fixed random seeds: `random_state=42` for the split and `np.random.default_rng(42)` for the attacks. Re-running gives identical numbers.
 - Running `scripts/models.py` overwrites `saved_models/`, `data/test_data.csv` and `results/baseline_comparison.png`, with the same results.
-- Running `scripts/attacks.py` overwrites `results/attack_results.csv` and the two `results/attack_*.png` graphs.
+- Running `scripts/attacks.py` overwrites `results/attack_results.csv` and the three `results/attack_*.png` graphs.
 - Running `scripts/compare_options.py` overwrites `results/options_results.csv` and `results/options_comparison.png`.
