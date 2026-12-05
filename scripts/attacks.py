@@ -191,4 +191,29 @@ if __name__ == "__main__":
     plt.savefig(RESULTS / "attack_before_after.png", dpi=300)
     plt.close()
 
-    print("Graphs saved as attack_evasion.png and attack_before_after.png")
+    # Graph 3: accuracy and recall before vs. after the strongest attacks
+    panels = [("accuracy", "Accuracy"), ("recall", "Recall (fake reviews caught)")]
+    x = np.arange(len(settings))
+    width = 0.35
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+    for ax, (metric, title) in zip(axes, panels):
+        for i, name in enumerate(models):
+            values = [results[(results["model"] == name)
+                              & (results["attack"] == attack_name)
+                              & (results["strength"] == strength)][metric].values[0]
+                      for attack_name, strength, _ in settings]
+            bars = ax.bar(x + (i - 0.5) * width, values, width, label=name)
+            ax.bar_label(bars, fmt="%.3f", fontsize=9)
+        ax.set_xticks(x, [label for _, _, label in settings])
+        ax.set_title(title)
+        ax.set_ylim(0, 1.05)
+    axes[0].set_ylabel("Score")
+    axes[0].legend(loc="upper right")
+
+    plt.tight_layout()
+    plt.savefig(RESULTS / "attack_accuracy_recall.png", dpi=300)
+    plt.close()
+
+    print("Graphs saved as attack_evasion.png, attack_before_after.png "
+          "and attack_accuracy_recall.png")
